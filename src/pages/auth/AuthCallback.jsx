@@ -9,6 +9,18 @@ export default function AuthCallback() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+  const token = localStorage.getItem('token');
+  if (token) {  } else {
+    api.get('/me', { withCredentials: true })
+      .then(res => {
+        login(null, res.data); 
+        console.log(res.data)
+      })
+      .catch(() => {}); 
+  }
+}, []);
+
+  useEffect(() => {
     const params = new URLSearchParams(location.search);
     const token = params.get('token');
     const userParam = params.get('user');
@@ -29,6 +41,7 @@ export default function AuthCallback() {
     }
 
     try {
+
       const user = userParam ? JSON.parse(decodeURIComponent(userParam)) : {};
       login(token, user);
       const dest = user?.role === 'admin' || user?.role === 'Admin'
